@@ -1,0 +1,46 @@
+## BLOCKER - {{TIMESTAMP}}
+
+**Type:** BLOCKER
+**Priority:** P1 - CRITICAL
+**Instance:** {{INSTANCE_NAME}} - {{INSTANCE_ROLE}}
+**Task Blocked:** {{TASK_ID}} - {{TASK_DESCRIPTION}}
+
+---
+
+## Problem Description
+
+{{BLOCKER_DESCRIPTION}}
+
+---
+
+## Impact
+
+**Severity:** {{SEVERITY}} (Critical | High | Medium)
+**Work Stopped:** {{WORK_STOPPED}}
+**Affected Tasks:** {{AFFECTED_TASKS}}
+**Dependencies:** {{DEPENDENCIES}}
+
+---
+
+## What I've Tried
+
+{{ATTEMPTED_SOLUTIONS}}
+
+---
+
+## What I Need
+
+{{REQUIRED_ACTION}}
+
+---
+
+## Resolution SLA
+
+**Reported:** {{TIMESTAMP}}
+**Resolution Required By:** {{SLA_TIMESTAMP}} (30 minutes from report)
+**Status:** OPEN | IN_PROGRESS | RESOLVED
+
+---
+
+{{INSTANCE_NAME}} - {{INSTANCE_ROLE}}
+Blocker Status: CRITICAL - REQUIRES IMMEDIATE ATTENTION

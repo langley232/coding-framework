@@ -1,0 +1,310 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+**Project Name:** {{PROJECT_NAME}}
+**Description:** {{PROJECT_DESCRIPTION}}
+**Type:** {{PROJECT_TYPE}} (new-product | refactoring | new-feature)
+**Tech Stack:** {{TECH_STACK}}
+
+---
+
+## CRITICAL: Multi-Instance Coordination Protocol
+
+**📋 Full Protocol:** See `docs/MULTI-INSTANCE-PROTOCOL.md` for complete details
+
+### Quick Reference
+
+**Message Queue Locations:**
+- `coordination/messages/instance-1/` - {{INSTANCE_1_ROLE}}
+- `coordination/messages/instance-2/` - {{INSTANCE_2_ROLE}}
+- `coordination/messages/instance-3/` - {{INSTANCE_3_ROLE}} (if allocated)
+- `coordination/messages/instance-4/` - Master Supervisor (if allocated)
+
+**Message Types:** STATUS, BLOCKER, ARCHITECTURE-CHANGE, USER-OVERRIDE, TASK-COMPLETE
+
+**Priority Order:** USER-OVERRIDE > BLOCKER > ARCHITECTURE-CHANGE > STATUS > Task Lists
+
+**Check Frequency:**
+- Work Instances (1-3): Every 2 hours minimum
+- Master Supervisor (4): Every 30 minutes
+- STATUS reports: Every 4 hours
+
+---
+
+## CRITICAL: Agent Task Assignment Protocol
+
+**🚨 MANDATORY FOR ALL INSTANCES - See [docs/AGENT-USAGE-PROTOCOL.md](docs/AGENT-USAGE-PROTOCOL.md) for complete rules**
+
+### Three Mandatory Delegations (NO EXCEPTIONS)
+
+1. **@github-agent** - ALL git operations (commit, push, pull, merge, branch, PR)
+2. **@browser-testing-agent** - ALL Playwright operations (navigate, click, test, screenshot)
+3. **@exa-search-agent** - ALL external searches (research, documentation, bug fixes)
+
+**Examples:**
+```bash
+# Git → @github-agent
+Task(subagent_type="github-agent", description="Commit and push navigation fixes")
+
+# Browser → @browser-testing-agent
+Task(subagent_type="browser-testing-agent", description="Test UI interactions")
+
+# Search → @exa-search-agent
+Task(subagent_type="exa-search-agent", description="Search for error solutions")
+```
+
+**Other Agents:** @firecrawl-scraping-agent, @documentation-searcher, @code-review-agent, @debugger-agent, @workflow-agent, @frontend-ui-agent, @video-content-agent
+
+**Violations = Task Failure + Re-execution Required**
+
+---
+
+## 🔐 GCP Secret Manager - Zero-Trust Secret Management
+
+**PROJECT:** {{GCP_PROJECT_ID}}
+
+**MANDATORY RULES:**
+1. ❌ **NEVER** commit hardcoded API keys or secrets
+2. ❌ **NEVER** store secrets in .env files (use .env.template with gcp-secret: references only)
+3. ✅ **ALWAYS** retrieve secrets from GCP Secret Manager at runtime
+4. ✅ **ALWAYS** use gcp-secret: prefix in environment variables
+
+**Usage Examples:**
+
+```javascript
+// ✅ CORRECT - Retrieve individual secret
+const { getSecret } = require('./shared/utils/gcp-secrets');
+
+async function setupAIService() {
+  const openaiKey = await getSecret('openai-api-key');
+  const stripeKey = await getSecret('stripe-live-key');
+  // Use keys...
+}
+
+// ✅ CORRECT - Load all secrets at startup
+const { loadAllSecrets } = require('./shared/utils/gcp-secrets');
+
+async function bootstrap() {
+  await loadAllSecrets();
+  // All gcp-secret: references are now replaced with actual values
+  const openaiKey = process.env.OPENAI_API_KEY;
+}
+
+// ❌ WRONG - Hardcoded secrets
+const apiKey = 'sk-abc123...'; // FORBIDDEN
+```
+
+**Required Secrets in GCP Secret Manager:**
+
+{{SECRET_LIST}}
+
+**Code Review Checklist:**
+- [ ] No hardcoded API keys in any files
+- [ ] .env file uses gcp-secret: references only
+- [ ] loadAllSecrets() called during app initialization
+- [ ] No console.log() of secret values
+- [ ] Secrets not passed as URL parameters
+- [ ] HTTPS/TLS for all external API calls
+
+---
+
+## Repository Structure
+
+```
+{{PROJECT_NAME}}/
+├── coordination/
+│   └── messages/
+│       ├── instance-1/          ← {{INSTANCE_1_ROLE}}
+│       ├── instance-2/          ← {{INSTANCE_2_ROLE}}
+│       ├── instance-3/          ← {{INSTANCE_3_ROLE}} (if allocated)
+│       └── instance-4/          ← Master Supervisor (if allocated)
+├── shared/
+│   └── utils/
+│       └── gcp-secrets.js       ← Secret Manager integration
+├── {{SOURCE_DIRECTORY}}/        ← Main source code
+├── docs/                        ← Documentation
+├── tests/                       ← Test suites
+├── CLAUDE.md                    ← This file
+├── CONSTITUTION.md              ← Governance rules
+├── QUICK-START.md               ← Instance activation guide
+└── README.md                    ← Project documentation
+```
+
+---
+
+## Development Workflow
+
+### Daily Routine (Instances 1-3)
+
+**Every 2 Hours:**
+```bash
+# 1. Pull latest changes (via @github-agent)
+Task(subagent_type="github-agent", description="Pull latest from remote")
+
+# 2. Check message queue
+Read coordination/messages/instance-{{N}}/
+
+# 3. Process messages by priority
+- USER-OVERRIDE (immediate action)
+- BLOCKER (resolve within 30 min)
+- ARCHITECTURE-CHANGE (review and respond)
+- STATUS (awareness)
+
+# 4. Continue assigned work from TASK-LIST.md
+```
+
+**Every 4 Hours:**
+```bash
+# Post STATUS update
+Create coordination/messages/instance-{{N}}/STATUS-YYYY-MM-DD-HHMM.md
+
+Include:
+- Current task and progress %
+- Blockers (if any)
+- Next steps
+- ETA
+- Last message checked timestamp
+```
+
+### Supervisor Routine (Instance 4 Only)
+
+**Every 30 Minutes:**
+```bash
+# 1. Pull latest from all branches
+# 2. Check each instance STATUS
+# 3. Identify blockers or conflicts
+# 4. Review CI/CD pipeline health
+# 5. Auto-approve passing PRs
+# 6. Generate comprehensive status report
+# 7. Report to user
+```
+
+---
+
+## Task Management
+
+### Task Priorities
+
+- **P0 (Critical)**: Blockers, security issues, production bugs
+- **P1 (High)**: Core features, major functionality
+- **P2 (Medium)**: Enhancements, optimizations
+- **P3 (Low)**: Nice-to-haves, documentation
+
+### Task Assignment by Instance
+
+{{TASK_ASSIGNMENT_MATRIX}}
+
+---
+
+## Technology Stack Guidelines
+
+{{TECH_STACK_GUIDELINES}}
+
+---
+
+## Testing Requirements
+
+{{TESTING_REQUIREMENTS}}
+
+---
+
+## Deployment Process
+
+{{DEPLOYMENT_PROCESS}}
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+**Issue: Agent not found**
+```bash
+# Re-run instance setup
+./setup-instance.sh
+claude /agents  # Verify
+```
+
+**Issue: Git authentication failed**
+```bash
+git remote set-url origin https://TOKEN@github.com/{{GITHUB_ORG}}/{{PROJECT_NAME}}.git
+```
+
+**Issue: Secret retrieval failed**
+```bash
+# Verify GCP project
+gcloud config get-value project
+# Should show: {{GCP_PROJECT_ID}}
+
+# List secrets
+gcloud secrets list --project={{GCP_PROJECT_ID}}
+
+# Test secret retrieval
+node test-secrets.js
+```
+
+---
+
+## IMPORTANT: External Search Protocol
+
+**ALWAYS use @exa-search-agent for ALL external searches including:**
+- Bug fix references and error message searches
+- Technical documentation and API references
+- Research papers and academic articles
+- Stack Overflow and GitHub issue searches
+- News, current events, and market research
+- Any web-based information gathering
+
+**Example Search Delegations:**
+```bash
+# Bug fix search
+Task(subagent_type="exa-search-agent", description="Find solutions for '{{ERROR_MESSAGE}}'")
+
+# Documentation search
+Task(subagent_type="exa-search-agent", description="Search for {{FRAMEWORK}} documentation")
+
+# Research search
+Task(subagent_type="exa-search-agent", description="Find recent papers on {{TOPIC}}")
+```
+
+---
+
+## CRITICAL: Disk Space Conservation Policy
+
+**🚨 IMPORTANT: All markdown file creation requires explicit user permission**
+
+### Rule: No Proactive Markdown File Creation
+
+**MANDATORY REQUIREMENT:**
+- **DO NOT create any `.md` files without explicit permission from the user**
+- **DO NOT create documentation files, README files, or any markdown files**
+- **Always ask for permission FIRST before creating any markdown files**
+
+### Rationale
+- Minimize disk space usage
+- Every file creation decision must be deliberate and approved
+
+### Approved Usage (No Permission Needed):
+- Writing code files (.js, .ts, .jsx, .tsx, .py, etc.)
+- Creating configuration files (.json, .env, .yml, etc.)
+- Building application assets
+- Coordination message queue files (STATUS, BLOCKER, etc.)
+
+---
+
+## Resources
+
+- **Full Protocol:** `docs/MULTI-INSTANCE-PROTOCOL.md`
+- **Agent Usage:** `docs/AGENT-USAGE-PROTOCOL.md`
+- **Message Retention:** `docs/MESSAGE-QUEUE-RETENTION-POLICY.md`
+- **Quick Start:** `QUICK-START.md`
+- **Governance:** `CONSTITUTION.md`
+
+---
+
+**Framework Version:** 1.0.0
+**Last Updated:** {{INIT_DATE}}
+**Initialized By:** Cluster Coding Framework (github.com/langley232/cluster-coding-framework)

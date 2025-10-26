@@ -1,0 +1,507 @@
+# {{PROJECT_NAME}} Constitution
+
+**Project Governance, Security Policies, and Development Standards**
+
+---
+
+## 1. Core Principles
+
+### 1.1 Security First
+- All secrets managed via GCP Secret Manager
+- Zero hardcoded credentials policy
+- Regular security audits via @code-review-agent
+- HTTPS/TLS for all external communications
+
+### 1.2 Collaborative Development
+- Multiple instances working in coordination
+- Git-based message queue as single source of truth
+- Transparent communication via STATUS updates
+- Rapid blocker resolution (30-minute SLA)
+
+### 1.3 Quality Standards
+- Code review required for all changes
+- Automated testing before merge
+- Performance benchmarks met
+- Accessibility compliance (WCAG AA minimum)
+
+### 1.4 Agent Delegation Compliance
+- **100% compliance required** - no exceptions
+- @github-agent for ALL git operations
+- @browser-testing-agent for ALL Playwright operations
+- @exa-search-agent for ALL external searches
+
+---
+
+## 2. Security Policies
+
+### 2.1 Secret Management (MANDATORY)
+
+**GCP Secret Manager Integration:**
+
+**Project:** {{GCP_PROJECT_ID}}
+
+**Rules:**
+1. ✅ ALL API keys stored in GCP Secret Manager
+2. ✅ Environment variables use `gcp-secret:` prefix
+3. ✅ Secrets loaded at runtime via `loadAllSecrets()`
+4. ❌ NEVER commit .env files (use .env.template only)
+5. ❌ NEVER hardcode secrets in source code
+6. ❌ NEVER log secret values to console
+
+**Enforcement:**
+- Pre-commit hooks scan for exposed secrets
+- @code-review-agent checks all PRs for leaks
+- Automated secret rotation every 90 days
+- Violations trigger immediate BLOCKER status
+
+**Required Secrets:**
+{{SECRET_LIST}}
+
+### 2.2 Authentication & Authorization
+
+**User Authentication:**
+- {{AUTH_PROVIDER}} (OAuth 2.0 / OpenID Connect)
+- Multi-factor authentication (MFA) required for production access
+- Session expiration: {{SESSION_TIMEOUT}}
+
+**API Authentication:**
+- JWT tokens for service-to-service communication
+- API key rotation policy: {{API_KEY_ROTATION_DAYS}} days
+- Rate limiting: {{API_RATE_LIMIT}} requests/minute
+
+**Access Control:**
+- Role-Based Access Control (RBAC) for all resources
+- Principle of least privilege
+- Regular access audits (quarterly)
+
+### 2.3 Data Protection
+
+**Sensitive Data Handling:**
+- PII encryption at rest and in transit
+- Data retention policy: {{DATA_RETENTION_DAYS}} days
+- Right to deletion compliance (GDPR/CCPA)
+- Audit logging for all data access
+
+**Database Security:**
+- Encrypted connections (SSL/TLS)
+- Parameterized queries only (SQL injection prevention)
+- Regular backups (daily, retained for {{BACKUP_RETENTION_DAYS}} days)
+- Disaster recovery plan tested quarterly
+
+### 2.4 Network Security
+
+**Firewall Rules:**
+- Deny all by default, allow specific
+- VPC/VPN for internal services
+- DDoS protection enabled
+- Regular penetration testing
+
+**HTTPS/TLS:**
+- TLS 1.3 minimum
+- Certificate auto-renewal
+- HSTS headers enforced
+- No mixed content allowed
+
+---
+
+## 3. Development Standards
+
+### 3.1 Code Quality
+
+**Linting & Formatting:**
+- ESLint / Prettier for JavaScript/TypeScript
+- Black / pylint for Python
+- Pre-commit hooks enforce standards
+
+**Code Review Requirements:**
+- All PRs require @code-review-agent analysis
+- Security scan must pass (no critical/high findings)
+- Performance impact documented
+- Breaking changes flagged in PR description
+
+**Naming Conventions:**
+```javascript
+// Variables: camelCase
+const userProfile = {};
+
+// Constants: UPPER_SNAKE_CASE
+const API_TIMEOUT = 5000;
+
+// Classes: PascalCase
+class UserManager {}
+
+// Files: kebab-case
+user-profile-service.js
+
+// Components (React): PascalCase
+UserProfileCard.jsx
+```
+
+### 3.2 Testing Requirements
+
+**Minimum Coverage:**
+- Unit tests: {{UNIT_TEST_COVERAGE}}% coverage
+- Integration tests: {{INTEGRATION_TEST_COVERAGE}}% critical paths
+- E2E tests: {{E2E_TEST_SCENARIOS}} core user journeys
+
+**Test Types:**
+- **Unit**: Function-level logic (@debugger-agent)
+- **Integration**: Service interactions (@workflow-agent)
+- **E2E**: User flows (@browser-testing-agent)
+- **Performance**: Load testing (baseline: {{PERFORMANCE_BASELINE}})
+- **Security**: OWASP Top 10 (@code-review-agent)
+
+**CI/CD Testing:**
+- All tests run on every PR
+- Cannot merge if tests fail
+- Performance regression detection
+- Security vulnerability scanning
+
+### 3.3 Documentation Standards
+
+**Code Documentation:**
+- JSDoc / TypeDoc for all public APIs
+- Inline comments for complex logic
+- README.md in each major directory
+
+**Architecture Documentation:**
+- System architecture diagrams (C4 model)
+- API documentation (OpenAPI/Swagger)
+- Database schema (ERD diagrams)
+- Deployment architecture
+
+**Coordination Documentation:**
+- STATUS updates every 4 hours
+- BLOCKER documentation with resolution steps
+- ARCHITECTURE-CHANGE proposals with rationale
+- TASK-COMPLETE summaries with deliverables
+
+---
+
+## 4. Multi-Instance Coordination Rules
+
+### 4.1 Message Queue Protocol
+
+**Message Types & SLA:**
+- **USER-OVERRIDE** (P0): Action required immediately
+- **BLOCKER** (P1): Resolution required within 30 minutes
+- **ARCHITECTURE-CHANGE** (P2): Response required within 4 hours
+- **STATUS** (P3): Posted every 4 hours
+- **TASK-COMPLETE** (P3): Posted upon task completion
+
+**Message Format Standards:**
+- Markdown format (.md files)
+- Filename: `{TYPE}-YYYY-MM-DD-HHMM.md`
+- Maximum size: 10KB (compress if larger)
+- Required fields: Instance, Timestamp, Summary, Action Items
+
+**LIFO Retention Policy:**
+- Keep 3 most recent STATUS messages per instance
+- Archive resolved BLOCKERs immediately
+- Archive USER-OVERRIDEs after 48 hours
+- Never delete TASK-COMPLETE (compress after 30 days)
+
+### 4.2 Git Workflow
+
+**Branch Strategy:**
+- `main`: Production-ready code
+- `develop`: Integration branch
+- `feature/{task-id}-{description}`: Feature development
+- `hotfix/{issue-id}`: Emergency fixes
+
+**Commit Messages:**
+```
+{type}({scope}): {subject}
+
+{body}
+
+{footer}
+
+🤖 Generated with Claude Code
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
+
+**Types:** feat, fix, docs, style, refactor, perf, test, chore
+
+**PR Requirements:**
+- Descriptive title and summary
+- Linked to task/issue ID
+- @code-review-agent approval
+- All CI checks passing
+- No merge conflicts
+
+### 4.3 Instance Responsibilities
+
+**Instance 1 - {{INSTANCE_1_ROLE}}:**
+{{INSTANCE_1_RESPONSIBILITIES}}
+
+**Instance 2 - {{INSTANCE_2_ROLE}}:**
+{{INSTANCE_2_RESPONSIBILITIES}}
+
+**Instance 3 - {{INSTANCE_3_ROLE}}:** (if allocated)
+{{INSTANCE_3_RESPONSIBILITIES}}
+
+**Instance 4 - Master Supervisor:** (if allocated)
+- Monitor all instances every 30 minutes
+- Resolve inter-instance conflicts
+- Auto-approve passing PRs
+- Generate comprehensive status reports
+- Escalate unresolved blockers to user
+
+---
+
+## 5. Performance Standards
+
+### 5.1 Response Time Targets
+
+**API Endpoints:**
+- P50: < {{API_P50_MS}}ms
+- P95: < {{API_P95_MS}}ms
+- P99: < {{API_P99_MS}}ms
+
+**Page Load Times:**
+- First Contentful Paint (FCP): < {{FCP_MS}}ms
+- Largest Contentful Paint (LCP): < {{LCP_MS}}ms
+- Time to Interactive (TTI): < {{TTI_MS}}ms
+
+**Database Queries:**
+- Simple SELECT: < {{DB_SIMPLE_MS}}ms
+- Complex JOIN: < {{DB_COMPLEX_MS}}ms
+- Aggregate queries: < {{DB_AGGREGATE_MS}}ms
+
+### 5.2 Scalability Requirements
+
+**Horizontal Scaling:**
+- Auto-scale based on CPU > {{AUTOSCALE_CPU}}%
+- Min instances: {{MIN_INSTANCES}}
+- Max instances: {{MAX_INSTANCES}}
+
+**Database:**
+- Read replicas: {{READ_REPLICAS}}
+- Connection pooling: {{DB_POOL_SIZE}} connections
+- Query caching enabled
+
+**CDN & Caching:**
+- Static assets via CDN
+- Cache-Control headers optimized
+- Redis for session/ephemeral data
+
+---
+
+## 6. Deployment & Operations
+
+### 6.1 Deployment Process
+
+**Environments:**
+1. **Development**: Feature testing (auto-deploy from `develop`)
+2. **Staging**: Pre-production validation (manual approval)
+3. **Production**: Live environment (requires approval + monitoring)
+
+**Deployment Checklist:**
+- [ ] All tests passing (unit, integration, E2E)
+- [ ] @code-review-agent approval
+- [ ] Security scan clean (no critical/high)
+- [ ] Performance benchmarks met
+- [ ] Database migrations tested
+- [ ] Rollback plan documented
+- [ ] Monitoring alerts configured
+
+**Zero-Downtime Deployment:**
+- Blue-green deployment strategy
+- Health check endpoints monitored
+- Gradual traffic shift (10% → 50% → 100%)
+- Automatic rollback on errors
+
+### 6.2 Monitoring & Alerting
+
+**Application Monitoring:**
+- Error rate > {{ERROR_RATE_THRESHOLD}}% → P1 alert
+- Response time P95 > {{P95_THRESHOLD}}ms → P2 alert
+- Memory usage > {{MEMORY_THRESHOLD}}% → P2 alert
+
+**Infrastructure Monitoring:**
+- CPU > {{CPU_THRESHOLD}}% → Auto-scale
+- Disk > {{DISK_THRESHOLD}}% → P1 alert
+- Network errors > {{NETWORK_ERROR_THRESHOLD}} → P2 alert
+
+**Security Monitoring:**
+- Failed authentication attempts > {{FAILED_AUTH_THRESHOLD}} → P1 alert
+- Suspicious API patterns → P1 alert
+- Certificate expiration < {{CERT_EXPIRY_DAYS}} days → P2 alert
+
+---
+
+## 7. Incident Response
+
+### 7.1 Severity Levels
+
+**P0 - Critical:**
+- Production outage affecting all users
+- Security breach or data leak
+- Response time: Immediate (< 15 minutes)
+- Resolution SLA: < 2 hours
+
+**P1 - High:**
+- Major functionality broken
+- Performance degradation (> 2x normal)
+- Response time: < 30 minutes
+- Resolution SLA: < 4 hours
+
+**P2 - Medium:**
+- Minor functionality impaired
+- Non-critical performance issue
+- Response time: < 2 hours
+- Resolution SLA: < 1 day
+
+**P3 - Low:**
+- Cosmetic issues, enhancements
+- Response time: < 1 day
+- Resolution SLA: < 1 week
+
+### 7.2 Incident Protocol
+
+**Detection → Response → Resolution → Post-Mortem**
+
+1. **Detection**: Monitoring alerts / user reports
+2. **Response**: Create BLOCKER message, assign owner
+3. **Mitigation**: Implement temporary fix if needed
+4. **Resolution**: Deploy permanent fix
+5. **Post-Mortem**: Document root cause, prevention steps
+
+---
+
+## 8. Agent Delegation Enforcement
+
+### 8.1 Mandatory Agent Usage
+
+**Three Non-Negotiable Rules:**
+
+**Rule 1: Git Operations → @github-agent**
+```javascript
+// ❌ FORBIDDEN
+git add .
+git commit -m "message"
+git push
+
+// ✅ REQUIRED
+Task(subagent_type="github-agent", description="Commit and push changes")
+```
+
+**Rule 2: Browser Testing → @browser-testing-agent**
+```javascript
+// ❌ FORBIDDEN
+mcp__playwright__browser_navigate(...)
+
+// ✅ REQUIRED
+Task(subagent_type="browser-testing-agent", description="Test UI flow")
+```
+
+**Rule 3: External Search → @exa-search-agent**
+```javascript
+// ❌ FORBIDDEN
+WebSearch("how to fix error")
+
+// ✅ REQUIRED
+Task(subagent_type="exa-search-agent", description="Search for error solutions")
+```
+
+### 8.2 Violation Consequences
+
+**First Violation:**
+- Task marked as failed
+- Required re-execution with proper agent
+- Incident logged
+
+**Repeated Violations:**
+- Instance flagged for review
+- Supervisor intervention required
+- Workflow pattern analysis
+
+**Rationale:**
+- Ensures consistent tool usage
+- Maintains context separation
+- Prevents tool permission conflicts
+- Optimizes performance and reliability
+
+---
+
+## 9. Change Management
+
+### 9.1 Architecture Changes
+
+**Proposal Process:**
+1. Create `ARCHITECTURE-CHANGE-YYYY-MM-DD-HHMM.md` in message queue
+2. Include: Problem, Proposed Solution, Alternatives, Impact Analysis
+3. All instances review and respond within 4 hours
+4. Supervisor makes final decision
+5. Document decision rationale
+
+**Impact Categories:**
+- **High**: Database schema, API contracts, deployment architecture
+- **Medium**: Service boundaries, data models, security policies
+- **Low**: Internal refactoring, code organization, local optimizations
+
+### 9.2 Dependency Updates
+
+**Update Policy:**
+- **Security patches**: Apply immediately (< 24 hours)
+- **Minor versions**: Monthly update cycle
+- **Major versions**: Quarterly with thorough testing
+
+**Update Process:**
+1. Create feature branch
+2. Update dependencies
+3. Run full test suite
+4. @code-review-agent security scan
+5. Deploy to staging
+6. Monitor for 48 hours
+7. Deploy to production
+
+---
+
+## 10. Compliance & Auditing
+
+### 10.1 Regular Audits
+
+**Security Audit (Monthly):**
+- Secret Manager compliance check
+- Dependency vulnerability scan
+- Access control review
+- Incident log analysis
+
+**Performance Audit (Quarterly):**
+- Benchmark testing
+- Database query optimization
+- CDN/cache hit rate analysis
+- Scalability stress testing
+
+**Code Quality Audit (Quarterly):**
+- Test coverage analysis
+- Technical debt assessment
+- Documentation completeness
+- Code duplication detection
+
+### 10.2 Compliance Requirements
+
+{{COMPLIANCE_REQUIREMENTS}}
+
+---
+
+## 11. Amendments
+
+This Constitution may be amended by:
+1. Proposal via ARCHITECTURE-CHANGE message
+2. Review by all active instances
+3. Approval by Master Supervisor (or user if no supervisor)
+4. Documentation of amendment with date and rationale
+
+**Amendment Log:**
+- {{INIT_DATE}}: Constitution created via Cluster Coding Framework
+- [Future amendments logged here]
+
+---
+
+**Constitution Version:** 1.0.0
+**Effective Date:** {{INIT_DATE}}
+**Last Reviewed:** {{INIT_DATE}}
+**Framework:** Cluster Coding Framework (github.com/langley232/cluster-coding-framework)

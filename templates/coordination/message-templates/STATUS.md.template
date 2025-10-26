@@ -1,0 +1,38 @@
+## STATUS UPDATE - {{TIMESTAMP}}
+
+**Instance:** {{INSTANCE_NAME}} - {{INSTANCE_ROLE}}
+**Current Task:** {{CURRENT_TASK}}
+**Progress:** {{PROGRESS_PERCENTAGE}}%
+**Blockers:** {{BLOCKERS}}
+**Next Tasks:** {{NEXT_TASKS}}
+**ETA:** {{ESTIMATED_TIME}}
+**Last Message Checked:** {{LAST_CHECK_TIMESTAMP}}
+
+---
+
+## Work Summary
+
+{{WORK_SUMMARY}}
+
+---
+
+## Completed Since Last Update
+
+{{COMPLETED_ITEMS}}
+
+---
+
+## In Progress
+
+{{IN_PROGRESS_ITEMS}}
+
+---
+
+## Upcoming
+
+{{UPCOMING_ITEMS}}
+
+---
+
+{{INSTANCE_NAME}} - {{INSTANCE_ROLE}}
+Status: {{STATUS_STATE}} (OPERATIONAL | BLOCKED | WAITING)
